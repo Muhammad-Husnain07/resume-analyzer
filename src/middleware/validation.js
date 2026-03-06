@@ -1,0 +1,23 @@
+const Joi = require('joi');
+const { ValidationError } = require('../utils/AppError');
+
+const validate = (schema) => {
+  return (req, res, next) => {
+    const { error } = schema.validate(req.body, {
+      abortEarly: false,
+      stripUnknown: true
+    });
+
+    if (error) {
+      const errors = error.details.map(detail => ({
+        field: detail.path.join('.'),
+        message: detail.message.replace(/"/g, '')
+      }));
+      throw new ValidationError(errors.map(e => e.message).join(', '));
+    }
+
+    next();
+  };
+};
+
+module.exports = validate;
